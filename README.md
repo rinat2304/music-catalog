@@ -1,36 +1,145 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Music Catalog
 
-## Getting Started
+Веб-приложение для каталогизации музыкальных альбомов.
 
-First, run the development server:
+## Возможности
+
+* создание и просмотр исполнителей;
+* создание и просмотр альбомов;
+* привязка альбома к исполнителю;
+* создание и просмотр песен;
+* добавление песен в альбом с указанием порядкового номера;
+* одна песня может входить в разные альбомы с разными порядковыми номерами.
+
+## Стек
+
+* Next.js 16
+* TypeScript
+* React
+* Prisma 7
+* SQLite
+
+## Требования
+
+* Node.js 24+
+* npm
+
+## Установка
+
+### Клонировать репозиторий
+
+```bash
+git clone <repository-url>
+cd music-catalog
+```
+
+### Установить зависимости
+
+```bash
+npm install
+```
+
+### Создать файл `.env`
+
+В корне проекта создайте файл `.env`:
+
+```env
+DATABASE_URL="file:./prisma/dev.db"
+```
+
+### Применить миграции базы данных
+
+```bash
+npx prisma migrate dev
+```
+
+### Заполнить базу тестовыми данными
+
+```bash
+npm run db:seed
+```
+
+## Запуск
+
+Запустить приложение в режиме разработки:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+После запуска приложение будет доступно по адресу:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+http://localhost:3000
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Основные разделы
 
-## Learn More
+| Раздел      | URL        | Описание                       |
+| ----------- | ---------- | ------------------------------ |
+| Исполнители | `/artists` | Список и создание исполнителей |
+| Альбомы     | `/albums`  | Список и создание альбомов     |
+| Песни       | `/songs`   | Список и создание песен        |
 
-To learn more about Next.js, take a look at the following resources:
+## Модель данных
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Основные сущности:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```text
+Artist
+  │
+  └── Album
+        │
+        └── AlbumTrack ─── Song
+```
 
-## Deploy on Vercel
+`AlbumTrack` используется как связующая сущность между альбомом и песней и хранит порядковый номер песни в конкретном альбоме.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Это позволяет одной и той же песне находиться в нескольких альбомах и иметь разный порядковый номер в каждом из них.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Например:
+
+```text
+Something
+├── Abbey Road → #2
+└── Let It Be  → #4
+```
+
+## Проверка проекта
+
+### Проверка линтером
+
+```bash
+npm run lint
+```
+
+### Проверка production-сборки
+
+```bash
+npm run build
+```
+
+### Проверка состояния миграций
+
+```bash
+npx prisma migrate status
+```
+
+## Структура проекта
+
+```text
+app/
+├── albums/
+├── artists/
+├── songs/
+└── api/
+    ├── albums/
+    ├── artists/
+    └── songs/
+
+lib/
+└── prisma.ts
+
+prisma/
+├── migrations/
+├── schema.prisma
+└── seed.ts
+```

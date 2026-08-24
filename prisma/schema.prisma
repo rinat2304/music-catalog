@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Artist {
+  id     Int     @id @default(autoincrement())
+  name   String
+  albums Album[]
+}
+
+model Album {
+  id          Int          @id @default(autoincrement())
+  title       String
+  releaseYear Int
+  artistId    Int
+  artist      Artist       @relation(fields: [artistId], references: [id])
+  tracks      AlbumTrack[]
+}
+
+model Song {
+  id     Int          @id @default(autoincrement())
+  title  String
+  tracks AlbumTrack[]
+}
+
+model AlbumTrack {
+  albumId     Int
+  songId      Int
+  trackNumber Int
+
+  album Album @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  song  Song  @relation(fields: [songId], references: [id], onDelete: Cascade)
+
+  @@id([albumId, songId])
+  @@unique([albumId, trackNumber])
+}
